@@ -9,9 +9,9 @@ import { errorHandler, notFound } from "./middleware/errorMiddleware.js";
 const corsOptions = {
   origin: [
     "http://localhost:5173",
-    "https://velonexa.vercel.app",
     "http://localhost:3000",
-  ],
+    process.env.FRONTEND_URL,
+  ].filter(Boolean),
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
   credentials: true,
 };
