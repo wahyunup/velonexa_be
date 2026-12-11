@@ -62,7 +62,7 @@ Berikut variabel yang dipakai backend:
 | `SUPABASE_URL` | URL project Supabase, jika integrasi Supabase digunakan. |
 | `SUPABASE_KEY` | Key Supabase, jika integrasi Supabase digunakan. |
 | `PORT` | Port server; default-nya `3001`. |
-| `FRONTEND_URL` | Origin frontend production yang diizinkan untuk REST API dan Socket.IO. |
+| `PRODUCTION_URL` | Origin frontend production yang diizinkan untuk REST API dan Socket.IO. |
 
 Untuk menjalankan backend, isi `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET`, dan `REFRESH_TOKEN_SECRET`. Konfigurasi Cloudinary dibutuhkan untuk upload gambar; konfigurasi keepalive dan Supabase hanya dibutuhkan jika integrasi tersebut digunakan. Simpan secret di `.env` dan jangan commit atau membagikannya.
 
@@ -137,7 +137,7 @@ Untuk REST API, alurnya adalah **route -> middleware -> controller -> model -> d
 
 Saat deployment, `vercel.json` mengarahkan request REST ke Express app di `src/index.js`; entry point ini berbeda dari `src/server.js` yang dipakai untuk menjalankan server lokal.
 
-Socket.IO production dijalankan sebagai Vercel Function tersendiri di `api/socket-io.js`, dengan path `/api/socket-io/socket.io`, WebSocket-only transport, dan Fluid Compute yang diaktifkan melalui `vercel.json`. Set `FRONTEND_URL`, `ACCESS_TOKEN_SECRET`, `DATABASE_URL`, dan `DIRECT_URL` di Environment Variables Vercel. `ACCESS_TOKEN_SECRET` harus sama dengan secret yang digunakan untuk membuat access token. Client harus terhubung ke domain backend Vercel dengan path tersebut dan mengirim access token pada handshake:
+Socket.IO production dijalankan sebagai Vercel Function tersendiri di `api/socket-io.js`, dengan path `/api/socket-io/socket.io`, WebSocket-only transport, dan Fluid Compute yang diaktifkan melalui `vercel.json`. Set `PRODUCTION_URL`, `ACCESS_TOKEN_SECRET`, `DATABASE_URL`, dan `DIRECT_URL` di Environment Variables Vercel. `PRODUCTION_URL` harus berisi origin frontend, misalnya `https://velonexa.vercel.app`. `ACCESS_TOKEN_SECRET` harus sama dengan secret yang digunakan untuk membuat access token. Client harus terhubung ke domain backend Vercel dengan path tersebut dan mengirim access token pada handshake:
 
 ```js
 io("https://<backend-project>.vercel.app", {
