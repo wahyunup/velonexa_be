@@ -4,12 +4,10 @@ Velonexa dibangun untuk membuat pengalaman sosial terasa lebih hidup: pengguna b
 
 ## Apa yang bisa dilakukan?
 
-- Mengelola akun, login, refresh token, dan profil pengguna.
 - Berbagi foto lewat feed, lalu mengedit, menghapus, menjelajahi, dan menyukai postingan.
 - Menambahkan komentar, menyukai komentar, menyimpan feed sebagai bookmark, dan mengikuti pengguna lain.
 - Mengirim chat dan menerima notifikasi secara realtime.
 - Mengunggah gambar feed dan foto profil ke Cloudinary.
-- Menyediakan endpoint keepalive yang dilindungi API key.
 
 ## Teknologi di balik Velonexa
 
@@ -64,6 +62,7 @@ Berikut variabel yang dipakai backend:
 | `SUPABASE_URL` | URL project Supabase, jika integrasi Supabase digunakan. |
 | `SUPABASE_KEY` | Key Supabase, jika integrasi Supabase digunakan. |
 | `PORT` | Port server; default-nya `3001`. |
+| `FRONTEND_URL` | Origin frontend production yang diizinkan untuk REST API dan Socket.IO. |
 
 Untuk menjalankan backend, isi `DATABASE_URL`, `DIRECT_URL`, `ACCESS_TOKEN_SECRET`, dan `REFRESH_TOKEN_SECRET`. Konfigurasi Cloudinary dibutuhkan untuk upload gambar; konfigurasi keepalive dan Supabase hanya dibutuhkan jika integrasi tersebut digunakan. Simpan secret di `.env` dan jangan commit atau membagikannya.
 
@@ -136,7 +135,19 @@ Saat dijalankan di lokal, request masuk melalui `src/server.js`. File ini menyal
 
 Untuk REST API, alurnya adalah **route -> middleware -> controller -> model -> database**. Controller mengatur proses fitur, sementara model menggunakan Prisma Client dari `src/lib/prisma.js` untuk mengakses data. Untuk fitur realtime, handler di folder `socket/` menangani koneksi, chat, dan notifikasi.
 
-Saat deployment, `vercel.json` mengarahkan request ke Express app di `src/index.js`. Entry point ini berbeda dari `src/server.js` yang dipakai untuk menjalankan server lokal.
+Saat deployment, `vercel.json` mengarahkan request REST ke Express app di `src/index.js`; entry point ini berbeda dari `src/server.js` yang dipakai untuk menjalankan server lokal.
+
+Socket.IO production dijalankan sebagai Vercel Function tersendiri di `api/socket-io.js`, dengan path `/api/socket-io/socket.io`, WebSocket-only transport, dan Fluid Compute yang diaktifkan melalui `vercel.json`. Set `FRONTEND_URL`, `ACCESS_TOKEN_SECRET`, `DATABASE_URL`, dan `DIRECT_URL` di Environment Variables Vercel. `ACCESS_TOKEN_SECRET` harus sama dengan secret yang digunakan untuk membuat access token. Client harus terhubung ke domain backend Vercel dengan path tersebut dan mengirim access token pada handshake:
+
+```js
+io("https://<backend-project>.vercel.app", {
+  path: "/api/socket-io/socket.io",
+  transports: ["websocket"],
+  auth: { token: accessToken },
+});
+```
+
+WebSocket dapat ditutup saat durasi Function habis, jadi client perlu menangani reconnect (aktif secara default di Socket.IO). Server otomatis memasukkan kembali koneksi ke room saat tersambung ulang. Room disimpan per instance; tanpa adapter eksternal, broadcast antarkoneksi yang masuk ke instance berbeda tidak dijamin.
 
 ## Script yang tersedia
 

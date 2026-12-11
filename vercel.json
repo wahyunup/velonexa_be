@@ -1,15 +1,24 @@
 {
-    "version": 2,
-    "builds": [
-      {
-        "src": "/src/index.js",
-        "use": "@vercel/node"
-      }
-    ],
-    "routes": [
-      {
-        "src": "/(.*)",
-        "dest": "/src/index.js"
-      }
-    ]
-  }
+  "version": 2,
+  "fluid": true,
+  "builds": [
+    {
+      "src": "/src/index.js",
+      "use": "@vercel/node"
+    },
+    {
+      "src": "/api/socket-io.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/socket-io/(.*)",
+      "dest": "/api/socket-io.js"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/src/index.js"
+    }
+  ]
+}
